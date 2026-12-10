@@ -66,28 +66,28 @@ Only the shared members from BasePage. Example: `homePage.goto()` opens the home
 
 ### ProductsPage.ts: `/products`
 
-| Member                        | What it does                                                                                |
-| ----------------------------- | ------------------------------------------------------------------------------------------- |
-| `sidebar`                     | The category and brand menu ([CategorySidebar](../components/README.md#categorysidebarts)). |
-| `searchInput`, `searchButton` | The search box and its magnifier button.                                                    |
-| `productCards`                | All product cards in the grid; `toHaveCount()` on it counts products.                       |
-| `gridTitle(text)`             | The heading above the grid, for example "All Products" or "Searched Products".              |
-| `card(name)`                  | The card of one product.                                                                    |
-| `search(term)`                | Types the term and clicks the magnifier.                                                    |
-| `addToCart(name)`             | Clicks **Add to cart** on that product's card.                                              |
-| `openProduct(name)`           | Clicks **View Product** on that card.                                                       |
+| Member                        | What it does                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sidebar`                     | The category and brand menu ([CategorySidebar](../components/README.md#categorysidebarts)).                                                      |
+| `searchInput`, `searchButton` | The search box and its magnifier button.                                                                                                         |
+| `productCards`                | All product cards in the grid; `toHaveCount()` on it counts products.                                                                            |
+| `gridTitle(text)`             | The heading above the grid, for example "All Products" or "Searched Products".                                                                   |
+| `card(name)`                  | The card of one product.                                                                                                                         |
+| `search(term)`                | Types the term and clicks the magnifier.                                                                                                         |
+| `addToCart(name)`             | Clicks **Add to cart** on that product's card and waits until the site confirms it (repeats the click if the site answered with a server error). |
+| `openProduct(name)`           | Clicks **View Product** on that card.                                                                                                            |
 
 ### ProductDetailPage.ts: `/product_details/{id}`
 
-| Member                                                            | What it does                                     |
-| ----------------------------------------------------------------- | ------------------------------------------------ |
-| `name`, `category`, `price`, `availability`, `condition`, `brand` | The product information block.                   |
-| `quantity`, `addToCartButton`                                     | The quantity box and the **Add to cart** button. |
-| `reviewName`, `reviewEmail`, `reviewText`, `reviewSubmit`         | The "Write Your Review" form.                    |
-| `reviewThanks`                                                    | The message "Thank you for your review.".        |
-| `gotoProduct(id)`                                                 | Opens the page of the product with this id.      |
-| `addToCart(quantity)`                                             | Sets the quantity and clicks **Add to cart**.    |
-| `writeReview(name, email, text)`                                  | Fills the review form and clicks **Submit**.     |
+| Member                                                            | What it does                                                                    |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `name`, `category`, `price`, `availability`, `condition`, `brand` | The product information block.                                                  |
+| `quantity`, `addToCartButton`                                     | The quantity box and the **Add to cart** button.                                |
+| `reviewName`, `reviewEmail`, `reviewText`, `reviewSubmit`         | The "Write Your Review" form.                                                   |
+| `reviewThanks`                                                    | The message "Thank you for your review.".                                       |
+| `gotoProduct(id)`                                                 | Opens the page of the product with this id.                                     |
+| `addToCart(quantity)`                                             | Sets the quantity, clicks **Add to cart** and waits until the site confirms it. |
+| `writeReview(name, email, text)`                                  | Fills the review form and clicks **Submit**.                                    |
 
 ### CartPage.ts: `/view_cart`
 

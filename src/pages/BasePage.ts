@@ -47,4 +47,26 @@ export abstract class BasePage {
       );
     }).toPass({ intervals: [2_000, 5_000, 10_000], timeout: 40_000 });
   }
+
+  /**
+   * Runs a click that adds a product to the cart and waits until the site has
+   * really added it.
+   *
+   * The site's cart.js sends GET /add_to_cart/{id} and shows the "Added!"
+   * pop-up only in the request's success callback; a failed request (503
+   * "queue full" under load) is silently ignored and nothing happens on the
+   * page. So the click is paired with the request it triggers: a 5xx answer, or
+   * no request at all (click before the script was ready), repeats the click
+   * with back-off instead of waiting for a pop-up that will never appear.
+   */
+  protected async addToCartWith(click: () => Promise<void>): Promise<void> {
+    await expect(async () => {
+      const [response] = await Promise.all([
+        this.page.waitForResponse((r) => r.url().includes('/add_to_cart/'), { timeout: 10_000 }),
+        click(),
+      ]);
+      expect(response.status(), 'GET /add_to_cart returned a server error').toBeLessThan(500);
+    }).toPass({ intervals: [2_000, 5_000, 10_000], timeout: 45_000 });
+    await this.cartModal.title.waitFor({ state: 'visible' });
+  }
 }

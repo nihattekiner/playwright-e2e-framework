@@ -114,6 +114,7 @@ Short records of the decisions that shape this framework. Each one states the co
 **Decision.**
 
 - `ApiClient.send()` and `BasePage.goto()` retry only responses with status `>= 500`, using `expect(...).toPass({ intervals: [2s, 5s, 10s] })`. If the site stays down, the test fails right there with a clear "server error" message.
+- Adding to the cart gets the same treatment. The site's `cart.js` shows the "Added!" pop-up only in the success callback of `GET /add_to_cart/{id}` and ignores failures, so under load a click can silently do nothing. The page objects pair the click with that request and repeat the click only if the request returned a 5xx (or never started). This was found through two flaky CI runs (CART-02 in WebKit, CART-06 in Firefox).
 - Nothing below `500` is ever retried. Business errors arrive as HTTP `200` (ADR-003), so they are never masked.
 - Workers are capped: 2 locally, 1 per shard in CI (4 shards, so 4 tests at a time). The suite should not create the overload it then has to retry.
 - Server errors that occur after a click (for example, a Cloudflare `520` on `/logout`) are not retried. Retrying arbitrary user actions could repeat side effects such as placing an order twice. Instead, the network fixture records every 5xx on a page navigation. If the test then fails, it adds an `infrastructure` annotation to the report, so an outage is easy to tell apart from a product defect. Retries in CI cover these cases.

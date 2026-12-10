@@ -6,6 +6,7 @@
  * can say when a failure was caused by a site outage.
  */
 import { test as base } from '@playwright/test';
+import { env } from '../config/env';
 import { BLOCKED_HOSTS_PATTERN } from '../utils/blockList';
 
 /**
@@ -15,8 +16,9 @@ import { BLOCKED_HOSTS_PATTERN } from '../utils/blockList';
  *    vignette overlays, no layout shift and a faster, stable load.
  * 2. If the Google consent dialog still appears (for example, if its host
  *    changes), a locator handler dismisses it whenever it would block an action.
- * 3. Server errors on page navigations (503 "queue full", Cloudflare 520, ...)
- *    are recorded. When a test fails after one, the report carries an
+ * 3. Server errors from the site (503 "queue full", Cloudflare 520, ...) are
+ *    recorded, for page loads and for background requests such as
+ *    /add_to_cart. When a test fails after one, the report carries an
  *    "infrastructure" annotation, so an outage is never mistaken for a product bug.
  */
 export const test = base.extend({
@@ -35,14 +37,11 @@ export const test = base.extend({
     });
 
     const serverErrors: string[] = [];
+    const siteHost = new URL(env.BASE_URL).host;
     page.on('response', (response) => {
-      const request = response.request();
-      if (
-        response.status() >= 500 &&
-        request.isNavigationRequest() &&
-        request.frame() === page.mainFrame()
-      ) {
-        serverErrors.push(`HTTP ${response.status()} on ${new URL(response.url()).pathname}`);
+      const url = new URL(response.url());
+      if (response.status() >= 500 && url.host === siteHost) {
+        serverErrors.push(`HTTP ${response.status()} on ${url.pathname}`);
       }
     });
 

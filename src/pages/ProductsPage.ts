@@ -50,7 +50,8 @@ export class ProductsPage extends BasePage {
    * never match it. getByText is the most user-facing locator available.
    */
   async addToCart(productName: string): Promise<void> {
-    await this.card(productName).locator('.productinfo').getByText('Add to cart').click();
+    const button = this.card(productName).locator('.productinfo').getByText('Add to cart');
+    await this.addToCartWith(() => button.click());
   }
 
   async openProduct(productName: string): Promise<void> {

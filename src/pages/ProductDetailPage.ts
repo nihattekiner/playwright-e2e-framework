@@ -62,6 +62,6 @@ export class ProductDetailPage extends BasePage {
 
   async addToCart(quantity = 1): Promise<void> {
     await this.quantity.fill(String(quantity));
-    await this.addToCartButton.click();
+    await this.addToCartWith(() => this.addToCartButton.click());
   }
 }
