@@ -1,0 +1,24 @@
+# src/utils: small helpers
+
+## What this folder is for
+
+Small functions that do one job and are used in several places.
+
+## Method reference
+
+| File                | Function / export                     | What it does                                                                                                    |
+| ------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `userFactory.ts`    | `buildUser(overrides?)`               | Returns a new fake user with a unique email. Pass fields to change, for example `buildUser({ password: 'a' })`. |
+| `price.ts`          | `parsePrice('Rs. 1,500')`             | Returns the number `1500`.                                                                                      |
+| `formValidation.ts` | `validityFlag(field, 'valueMissing')` | Returns `true` when a required field is empty.                                                                  |
+| `formValidation.ts` | `validityFlag(field, 'typeMismatch')` | Returns `true` when the value does not fit the field type, for example "abc" in an email field.                 |
+| `blockList.ts`      | `BLOCKED_HOSTS`                       | The ad and tracking websites blocked during UI tests.                                                           |
+| `blockList.ts`      | `BLOCKED_HOSTS_PATTERN`               | One regular expression matching all of them.                                                                    |
+
+## Why form validation needs a helper
+
+When a required field is empty, the **browser** stops the form and shows a small tooltip. Nothing reaches the server, so there is no message on the page to check. `validityFlag` reads the field's validity state instead. Use it with `expect.poll` so the check retries:
+
+```ts
+await expect.poll(() => validityFlag(loginPage.loginEmail, 'valueMissing')).toBe(true);
+```
