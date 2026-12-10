@@ -50,19 +50,20 @@ Only the shared members from BasePage. Example: `homePage.goto()` opens the home
 
 ### SignupPage.ts: `/signup` ("Enter Account Information")
 
-| Member                                                                                                           | What it does                                                      |
-| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `name`, `email`                                                                                                  | Name and email, pre-filled from the first step (email is locked). |
-| `password`, `days`, `months`, `years`                                                                            | Password and birth date drop-downs.                               |
-| `firstName`, `lastName`, `company`, `address`, `address2`, `country`, `state`, `city`, `zipcode`, `mobileNumber` | Address and contact fields.                                       |
-| `createAccountButton`                                                                                            | The **Create Account** button.                                    |
-| `accountCreated`                                                                                                 | The confirmation "Account Created!".                              |
-| `continueButton`                                                                                                 | The **Continue** button after creation.                           |
-| `title('Mr' \| 'Mrs')`                                                                                           | Returns the radio button for the given title.                     |
-| `mandatoryFields()`                                                                                              | Returns all fields that the form marks as required.               |
-| `fillAccountDetails(user)`                                                                                       | Fills every field, optional ones included.                        |
-| `fillMandatoryOnly(user)`                                                                                        | Fills only the required fields.                                   |
-| `createAccount(user)`                                                                                            | Fills every field and clicks **Create Account**.                  |
+| Member                                                                                                           | What it does                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `name`, `email`                                                                                                  | Name and email, pre-filled from the first step (email is locked).                                    |
+| `password`, `days`, `months`, `years`                                                                            | Password and birth date drop-downs.                                                                  |
+| `firstName`, `lastName`, `company`, `address`, `address2`, `country`, `state`, `city`, `zipcode`, `mobileNumber` | Address and contact fields.                                                                          |
+| `createAccountButton`                                                                                            | The **Create Account** button.                                                                       |
+| `accountCreated`                                                                                                 | The confirmation "Account Created!".                                                                 |
+| `continueButton`                                                                                                 | The **Continue** button after creation.                                                              |
+| `title('Mr' \| 'Mrs')`                                                                                           | Returns the radio button for the given title.                                                        |
+| `chooseTitle('Mr' \| 'Mrs')`                                                                                     | Selects the title by clicking its label, and repeats until it is really selected (needed in WebKit). |
+| `mandatoryFields()`                                                                                              | Returns all fields that the form marks as required.                                                  |
+| `fillAccountDetails(user)`                                                                                       | Fills every field, optional ones included.                                                           |
+| `fillMandatoryOnly(user)`                                                                                        | Fills only the required fields.                                                                      |
+| `createAccount(user)`                                                                                            | Fills every field and clicks **Create Account**.                                                     |
 
 ### ProductsPage.ts: `/products`
 

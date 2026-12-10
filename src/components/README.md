@@ -39,9 +39,9 @@ For example, every page object has `header`, so any test can write `cartPage.hea
 
 ### CategorySidebar.ts
 
-| Member                   | What it does                                                                                 |
-| ------------------------ | -------------------------------------------------------------------------------------------- |
-| `categories`, `brands`   | The two menu blocks.                                                                         |
-| `openCategory(top, sub)` | Opens a main category and clicks a sub-category, for example `openCategory('Men', 'Jeans')`. |
-| `brandLink(brand)`       | The brand's link, which also shows its product count, for example "(6) Polo".                |
-| `openBrand(brand)`       | Clicks a brand.                                                                              |
+| Member                   | What it does                                                                                                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `categories`, `brands`   | The two menu blocks.                                                                                                                                                       |
+| `openCategory(top, sub)` | Opens a main category, waits until its panel has finished sliding open, clicks a sub-category and waits for the category page, for example `openCategory('Men', 'Jeans')`. |
+| `brandLink(brand)`       | The brand's link, which also shows its product count, for example "(6) Polo".                                                                                              |
+| `openBrand(brand)`       | Clicks a brand.                                                                                                                                                            |

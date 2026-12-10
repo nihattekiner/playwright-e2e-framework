@@ -4,7 +4,7 @@
  * (/signup): title, password, birth date, name and address fields, phone, the
  * "Create Account" button and the "Account Created!" confirmation.
  */
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import type { UserAccount } from '../data/types';
 import { BasePage } from './BasePage';
 
@@ -75,8 +75,24 @@ export class SignupPage extends BasePage {
     return this.page.getByRole('radio', { name: `${value}.`, exact: true });
   }
 
+  /**
+   * Selects "Mr." or "Mrs.". The radio buttons are restyled by an old jQuery
+   * plugin that draws its own element over the real input; in WebKit a direct
+   * click on the input sometimes does not change its state. Clicking the
+   * visible label text, as a user does, is reliable; the check is repeated
+   * until the radio is really selected.
+   */
+  async chooseTitle(value: UserAccount['title']): Promise<void> {
+    const radio = this.title(value);
+    const label = this.page.locator('form').getByText(`${value}.`, { exact: true });
+    await expect(async () => {
+      await label.click();
+      await expect(radio).toBeChecked({ timeout: 1_000 });
+    }).toPass({ timeout: 10_000 });
+  }
+
   async fillAccountDetails(user: UserAccount): Promise<void> {
-    await this.title(user.title).check();
+    await this.chooseTitle(user.title);
     await this.password.fill(user.password);
     await this.days.selectOption(user.birth_date);
     await this.months.selectOption(user.birth_month);
