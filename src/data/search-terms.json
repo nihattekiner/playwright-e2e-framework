@@ -1,0 +1,5 @@
+[
+  { "term": "top", "description": "generic category word" },
+  { "term": "tshirt", "description": "single compound word" },
+  { "term": "jean", "description": "partial word that matches Jeans" }
+]

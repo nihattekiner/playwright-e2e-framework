@@ -1,0 +1,1 @@
+This file is uploaded by the contact form test in playwright-e2e-framework.

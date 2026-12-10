@@ -1,0 +1,13 @@
+[
+  { "method": "POST", "endpoint": "productsList", "contract": "body" },
+  { "method": "PUT", "endpoint": "brandsList", "contract": "body" },
+  { "method": "POST", "endpoint": "brandsList", "contract": "body" },
+  { "method": "GET", "endpoint": "searchProduct", "contract": "body" },
+  { "method": "GET", "endpoint": "verifyLogin", "contract": "body" },
+  { "method": "PUT", "endpoint": "verifyLogin", "contract": "body" },
+  { "method": "DELETE", "endpoint": "verifyLogin", "contract": "body" },
+  { "method": "POST", "endpoint": "getUserDetailByEmail", "contract": "body" },
+  { "method": "GET", "endpoint": "createAccount", "contract": "http" },
+  { "method": "POST", "endpoint": "updateAccount", "contract": "http" },
+  { "method": "POST", "endpoint": "deleteAccount", "contract": "http" }
+]

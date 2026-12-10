@@ -1,0 +1,8 @@
+{
+  "categories": [
+    { "top": "Women", "sub": "Dress", "heading": "Women - Dress Products" },
+    { "top": "Men", "sub": "Jeans", "heading": "Men - Jeans Products" },
+    { "top": "Kids", "sub": "Tops & Shirts", "heading": "Kids - Tops & Shirts Products" }
+  ],
+  "brands": ["Polo", "H&M", "Biba"]
+}
