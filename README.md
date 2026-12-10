@@ -343,7 +343,7 @@ playwright-e2e-framework/
 ├── docs/
 │   ├── PLAYWRIGHT_GLOSSARY.md # every Playwright term used, in plain words
 │   ├── DECISIONS.md           # 13 architecture decision records
-│   ├── BUG_REPORTS.md         # 7 defects found on the site
+│   ├── BUG_REPORTS.md         # 9 defects found on the site
 │   └── images/                # screenshots for this README
 ├── src/                       # framework code (README in every folder)
 │   ├── api/                   # ApiClient, endpoints, zod schemas, API assertions
@@ -428,7 +428,7 @@ No secrets are required.
 
 ## 12. Defects found
 
-Exploring the site while writing the tests revealed 7 real defects. Each one is reproducible, documented in [docs/BUG_REPORTS.md](docs/BUG_REPORTS.md), and pinned by a test with an `issue` annotation.
+Exploring the site while writing the tests, and reading the Playwright traces, revealed 9 real defects. Each one is reproducible and documented in [docs/BUG_REPORTS.md](docs/BUG_REPORTS.md); seven are pinned by a test with an `issue` annotation.
 
 | ID      | Defect                                                 | Severity |
 | ------- | ------------------------------------------------------ | -------- |
@@ -439,6 +439,8 @@ Exploring the site while writing the tests revealed 7 real defects. Each one is 
 | BUG-005 | Email lookup is case-sensitive                         | Low      |
 | BUG-006 | Payment accepts invalid card data                      | High     |
 | BUG-007 | Request and response use different field names         | Low      |
+| BUG-008 | Web fonts loaded over HTTP, blocked as mixed content   | Low      |
+| BUG-009 | Cart/checkout stylesheet returns 404                   | Low      |
 
 ## 13. Troubleshooting
 
