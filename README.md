@@ -3,12 +3,12 @@
 **Hybrid UI + API end-to-end test framework for an e-commerce site, built with Playwright and TypeScript.
 107 test cases cover happy paths, negative input, edge cases and known defects. Tests set up their own data through the API, run in parallel across browsers, and leave nothing behind.**
 
-[![CI](https://github.com/YOUR_GITHUB_USERNAME/playwright-e2e-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USERNAME/playwright-e2e-framework/actions/workflows/ci.yml)
+[![CI](https://github.com/nihattekiner/playwright-e2e-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/nihattekiner/playwright-e2e-framework/actions/workflows/ci.yml)
 [![Playwright](https://img.shields.io/badge/Playwright-1.65-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Node.js](https://img.shields.io/badge/Node.js-24_LTS-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Latest report](https://img.shields.io/badge/report-latest-blue?logo=githubpages)](https://YOUR_GITHUB_USERNAME.github.io/playwright-e2e-framework/)
+[![Latest report](https://img.shields.io/badge/report-latest-blue?logo=githubpages)](https://nihattekiner.github.io/playwright-e2e-framework/)
 
 System under test: [automationexercise.com](https://automationexercise.com), a public practice shop, and its [REST API](https://automationexercise.com/api_list).
 
@@ -194,8 +194,8 @@ npm -v     # prints 10.x or newer
 Pick one:
 
 ```bash
-# With git (replace YOUR_GITHUB_USERNAME)
-git clone https://github.com/YOUR_GITHUB_USERNAME/playwright-e2e-framework.git
+# With git (replace nihattekiner)
+git clone https://github.com/nihattekiner/playwright-e2e-framework.git
 cd playwright-e2e-framework
 ```
 
@@ -420,7 +420,7 @@ static-checks ──► test (shard 1/4) ─┐
 
 **One-time setup after publishing the repository:**
 
-1. Replace every `YOUR_GITHUB_USERNAME` in this README with your GitHub user name.
+1. Replace every `nihattekiner` in this README with your GitHub user name.
 2. GitHub → repository → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. Push to `main` and open the **Actions** tab to watch the first run.
 
