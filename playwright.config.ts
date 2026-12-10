@@ -28,6 +28,11 @@ export default defineConfig({
   // Override with --workers if needed.
   workers: env.CI ? 1 : 2,
   timeout: 60_000,
+  // Fail fast when the public site is down: in CI, stop a shard after 15 failed
+  // tests or 20 minutes, so it ends with a readable report instead of being
+  // killed by the job's 30-minute limit (which loses the report).
+  maxFailures: env.CI ? 15 : undefined,
+  globalTimeout: env.CI ? 20 * 60_000 : undefined,
   expect: { timeout: 10_000 },
 
   reporter: env.CI ? [['blob'], ['github'], ['list']] : [['html', { open: 'never' }], ['list']],
