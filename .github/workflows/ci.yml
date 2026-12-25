@@ -65,12 +65,16 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
 
+      # Both steps normally take under a minute. With a slow Ubuntu package mirror
+      # the second one once ran for the whole 30 minutes, hence the limits.
       - name: Install browsers and OS dependencies
         if: steps.pw-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 10
         run: npx playwright install --with-deps
 
       - name: Install OS dependencies only (browsers restored from cache)
         if: steps.pw-cache.outputs.cache-hit == 'true'
+        timeout-minutes: 5
         run: npx playwright install-deps
 
       - name: Run tests
@@ -120,6 +124,21 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: playwright-report
+
+      # A machine that the site refuses skips its tests (docs/DECISIONS.md, ADR-014).
+      # One such machine is a warning; a run in which nothing was tested must not be green.
+      - name: Fail if nothing was tested
+        run: |
+          npx playwright merge-reports --reporter json ./all-blob-reports > results.json
+          node -e "
+            const { stats } = require('./results.json');
+            const tested = stats.expected + stats.unexpected + stats.flaky;
+            console.log(tested + ' tests ran, ' + stats.skipped + ' were skipped.');
+            if (tested === 0) {
+              console.log('::error::The site refused every machine, so no test ran.');
+              process.exit(1);
+            }
+          "
 
   deploy-report:
     name: Deploy report to GitHub Pages
