@@ -130,16 +130,18 @@ test.describe('Checkout', () => {
       tag: ['@regression', '@edge'],
       annotation: { type: 'issue', description: 'BUG-009: cart_checkout.css returns 404.' },
     },
-    async ({ checkoutPage }) => {
-      // As long as goto() may need when the site is overloaded and it has to retry.
-      const stylesheet = checkoutPage.page.waitForResponse(/\/cart_checkout\.css/, {
+    async ({ checkoutPage, request }) => {
+      // Waits for the request, not the response: the browser refuses an HTML page as a
+      // stylesheet, so the answer never reaches the page. The time covers retries in goto().
+      const stylesheet = checkoutPage.page.waitForRequest(/\/cart_checkout\.css/, {
         timeout: 45_000,
       });
 
       await checkoutPage.goto();
+      const response = await request.get((await stylesheet).url());
 
       // Documents current behaviour; the page is shown without its own styles.
-      expect((await stylesheet).status()).toBe(404);
+      expect(response.status()).toBe(404);
     },
   );
 });
