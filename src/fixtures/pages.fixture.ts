@@ -15,6 +15,7 @@ import { PaymentPage } from '../pages/PaymentPage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { ProductsPage } from '../pages/ProductsPage';
 import { SignupPage } from '../pages/SignupPage';
+import { TestCasesPage } from '../pages/TestCasesPage';
 
 export interface PageFixtures {
   homePage: HomePage;
@@ -27,6 +28,7 @@ export interface PageFixtures {
   paymentPage: PaymentPage;
   contactPage: ContactPage;
   deleteAccountPage: DeleteAccountPage;
+  testCasesPage: TestCasesPage;
 }
 
 /** Page objects are created lazily: a test only pays for the ones it asks for. */
@@ -41,4 +43,5 @@ export const test = base.extend<PageFixtures>({
   paymentPage: async ({ page }, use) => use(new PaymentPage(page)),
   contactPage: async ({ page }, use) => use(new ContactPage(page)),
   deleteAccountPage: async ({ page }, use) => use(new DeleteAccountPage(page)),
+  testCasesPage: async ({ page }, use) => use(new TestCasesPage(page)),
 });

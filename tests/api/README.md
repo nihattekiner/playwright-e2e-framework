@@ -4,10 +4,10 @@ These tests send HTTP requests straight to `https://automationexercise.com/api/.
 
 | File                             | Endpoints                                                         | Test IDs                       |
 | -------------------------------- | ----------------------------------------------------------------- | ------------------------------ |
-| `products.api.spec.ts`           | productsList, brandsList                                          | API-PROD-01 … 04               |
+| `products.api.spec.ts`           | productsList, brandsList                                          | API-PROD-01 … 05               |
 | `search.api.spec.ts`             | searchProduct                                                     | API-SEARCH, API-SEARCH-01 … 04 |
 | `verify-login.api.spec.ts`       | verifyLogin                                                       | API-LOGIN-01 … 08              |
-| `account.api.spec.ts`            | createAccount, getUserDetailByEmail, updateAccount, deleteAccount | API-ACCOUNT-01 … 13            |
+| `account.api.spec.ts`            | createAccount, getUserDetailByEmail, updateAccount, deleteAccount | API-ACCOUNT-01 … 19            |
 | `method-not-allowed.api.spec.ts` | all endpoints, with HTTP methods they do not support              | API-METHOD                     |
 
 What every API test checks:

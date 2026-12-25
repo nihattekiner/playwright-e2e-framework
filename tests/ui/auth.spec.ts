@@ -163,6 +163,22 @@ test.describe('Login', () => {
       await expect(loginPage.header.loggedInAs).toContainText(loggedInUser.name);
     },
   );
+
+  test(
+    '[LOGIN-13] the registered email in upper case does not log in',
+    {
+      tag: ['@regression', '@edge'],
+      annotation: { type: 'issue', description: 'BUG-005: email lookup is case-sensitive.' },
+    },
+    async ({ loginPage, apiUser }) => {
+      await loginPage.goto();
+      await loginPage.login({ email: apiUser.email.toUpperCase(), password: apiUser.password });
+
+      // Documents current behaviour; most sites treat both spellings as the same address.
+      await expect(loginPage.loginError).toBeVisible();
+      await expect(loginPage.header.loggedInAs).toBeHidden();
+    },
+  );
 });
 
 test.describe('Logout', () => {

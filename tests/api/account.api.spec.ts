@@ -2,7 +2,8 @@
  * WHAT THIS FILE TESTS
  * The account endpoints: createAccount, getUserDetailByEmail, updateAccount
  * and deleteAccount. Covers the full lifecycle, every documented error
- * message, and two weaknesses of the API (BUG-003, BUG-007).
+ * message, whether the stored data comes back unchanged, and the weaknesses of
+ * the API (BUG-003, BUG-005, BUG-007, BUG-013, BUG-015).
  */
 import { expectApiMessage, expectResponseCode, expectSchema } from '../../src/api/assertions';
 import { ApiMessage, Endpoint, ResponseCode } from '../../src/api/endpoints';
@@ -132,6 +133,58 @@ test.describe('Account API: createAccount', { tag: '@api' }, () => {
       );
     },
   );
+
+  test(
+    '[API-ACCOUNT-14] missing password parameter returns 400',
+    { tag: ['@regression', '@negative'] },
+    async ({ api }) => {
+      const result = await api.send(
+        'POST',
+        Endpoint.createAccount,
+        formWithout(buildUser(), 'password'),
+      );
+
+      expectApiMessage(result, ResponseCode.BAD_REQUEST, ApiMessage.passwordParamMissingPost);
+    },
+  );
+
+  test(
+    '[API-ACCOUNT-15] an invalid email and an impossible birth date are accepted',
+    {
+      tag: ['@regression', '@edge'],
+      annotation: {
+        type: 'issue',
+        description: 'BUG-015: createAccount does not check the email or the birth date.',
+      },
+    },
+    async ({ api, cleanupAccount }) => {
+      const user = buildUser({ birth_date: '45', birth_month: '13', birth_year: '3000' });
+      user.email = user.email.replace('@', '.');
+      cleanupAccount(user);
+
+      // Documents current behaviour; the signup page blocks such an email only in the browser.
+      expectApiMessage(await api.createAccount(user), ResponseCode.CREATED, ApiMessage.userCreated);
+    },
+  );
+
+  test(
+    '[API-ACCOUNT-16] the same email in upper case creates a second account',
+    {
+      tag: ['@regression', '@edge'],
+      annotation: { type: 'issue', description: 'BUG-005: email lookup is case-sensitive.' },
+    },
+    async ({ api, apiUser, cleanupAccount }) => {
+      const duplicate = buildUser({ email: apiUser.email.toUpperCase() });
+      cleanupAccount(duplicate);
+
+      // Documents current behaviour; "Email already exists!" (400) would be correct.
+      expectApiMessage(
+        await api.createAccount(duplicate),
+        ResponseCode.CREATED,
+        ApiMessage.userCreated,
+      );
+    },
+  );
 });
 
 test.describe('Account API: getUserDetailByEmail', { tag: '@api' }, () => {
@@ -171,6 +224,85 @@ test.describe('Account API: getUserDetailByEmail', { tag: '@api' }, () => {
       const { user } = expectSchema(UserDetailResponseSchema, result.body);
       expect(user).toHaveProperty('birth_day', apiUser.birth_date);
       expect(user).not.toHaveProperty('birth_date');
+    },
+  );
+
+  test(
+    '[API-ACCOUNT-17] every stored field comes back exactly as it was sent',
+    { tag: ['@regression', '@edge'] },
+    async ({ api, cleanupAccount }) => {
+      // Accents, quotes and markup are the values most likely to be damaged on the way.
+      const user = buildUser({
+        name: 'Zoë Öztürk',
+        firstname: 'Zoë',
+        lastname: "Öztürk-O'Neil",
+        company: 'Müller & Søn "Ltd" <b>',
+        city: 'São Paulo',
+        state: 'İstanbul',
+      });
+      cleanupAccount(user);
+      expectApiMessage(await api.createAccount(user), ResponseCode.CREATED, ApiMessage.userCreated);
+
+      const result = await api.getUserDetailByEmail(user.email);
+
+      expectResponseCode(result, ResponseCode.OK);
+      const { user: detail } = expectSchema(UserDetailResponseSchema, result.body);
+      // createAccount also accepts mobile_number, but this endpoint does not return it.
+      expect(detail).toMatchObject({
+        name: user.name,
+        email: user.email,
+        title: user.title,
+        birth_day: user.birth_date,
+        birth_month: user.birth_month,
+        birth_year: user.birth_year,
+        first_name: user.firstname,
+        last_name: user.lastname,
+        company: user.company,
+        address1: user.address1,
+        address2: user.address2,
+        country: user.country,
+        state: user.state,
+        city: user.city,
+        zipcode: user.zipcode,
+      });
+    },
+  );
+
+  test(
+    '[API-ACCOUNT-18] account details never contain the password',
+    { tag: ['@regression', '@security'] },
+    async ({ api, apiUser }) => {
+      const result = await api.getUserDetailByEmail(apiUser.email);
+
+      expectResponseCode(result, ResponseCode.OK);
+      expect(result.body).not.toHaveProperty('user.password');
+      expect(JSON.stringify(result.body)).not.toContain(apiUser.password);
+    },
+  );
+
+  test(
+    '[API-ACCOUNT-19] personal data can be read with only an email address',
+    {
+      tag: ['@regression', '@edge', '@security'],
+      annotation: {
+        type: 'issue',
+        description: 'BUG-013: getUserDetailByEmail needs no login.',
+      },
+    },
+    async ({ api, apiUser }) => {
+      // `api` is anonymous: no password, token or cookie goes with this request.
+      const result = await api.getUserDetailByEmail(apiUser.email);
+
+      // Documents current behaviour; a real shop would answer only the account's owner.
+      expectResponseCode(result, ResponseCode.OK);
+      const { user } = expectSchema(UserDetailResponseSchema, result.body);
+      expect(user).toMatchObject({
+        first_name: apiUser.firstname,
+        last_name: apiUser.lastname,
+        address1: apiUser.address1,
+        zipcode: apiUser.zipcode,
+        birth_year: apiUser.birth_year,
+      });
     },
   );
 });

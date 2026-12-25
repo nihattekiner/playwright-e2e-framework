@@ -116,8 +116,8 @@ Short records of the decisions that shape this framework. Each one states the co
 - `ApiClient.send()` and `BasePage.goto()` retry only responses with status `>= 500`, using `expect(...).toPass({ intervals: [2s, 5s, 10s] })`. If the site stays down, the test fails right there with a clear "server error" message.
 - Adding to the cart gets the same treatment. The site's `cart.js` shows the "Added!" pop-up only in the success callback of `GET /add_to_cart/{id}` and ignores failures, so under load a click can silently do nothing. The page objects pair the click with that request and repeat the click only if the request returned a 5xx (or never started). This was found through two flaky CI runs (CART-02 in WebKit, CART-06 in Firefox).
 - Nothing below `500` is ever retried. Business errors arrive as HTTP `200` (ADR-003), so they are never masked.
-- Workers are capped: 2 locally, 1 per shard in CI (4 shards, so 4 tests at a time). The suite should not create the overload it then has to retry.
-- Server errors that occur after a click (for example, a Cloudflare `520` on `/logout`) are not retried. Retrying arbitrary user actions could repeat side effects such as placing an order twice. Instead, the network fixture records every 5xx on a page navigation. If the test then fails, it adds an `infrastructure` annotation to the report, so an outage is easy to tell apart from a product defect. Retries in CI cover these cases.
+- Workers are capped: 2 locally, 1 per shard in CI (4 shards, so 4 tests at a time). The suite should not create the overload it then has to retry; ADR-015 removes most of the load a single test creates.
+- Server errors that occur after a click (for example, a Cloudflare `520` on `/logout`) are not retried. Retrying arbitrary user actions could repeat side effects such as placing an order twice. Instead, the network fixture records every 5xx from the site. If the test then fails, it adds an `infrastructure` annotation to the report, so an outage is easy to tell apart from a product defect. Retries in CI cover these cases.
 
 **Consequences.** A short outage no longer turns into a misleading locator timeout. Trade-off: a long outage makes a test slower to fail (up to about 40 seconds) before it reports the real cause.
 
@@ -148,3 +148,29 @@ Short records of the decisions that shape this framework. Each one states the co
 **Decision.** Negative form tests read the field's `ValidityState` (`valueMissing`, `typeMismatch`) through `validityFlag()` and `expect.poll`, and also assert that the page did not change (same URL, no success message).
 
 **Consequences.** The tests verify what the user actually experiences (the form is not submitted), without depending on browser-specific tooltip text, which differs between Chromium, Firefox and WebKit.
+
+---
+
+## ADR-014: Skip the tests when the site refuses the machine
+
+**Context.** Between 11 and 24 December 2026, 4 of 14 nightly runs were red. In each of them one or two shards had failed completely, from the first request on, while the other shards of the same run passed. The traces showed why: the site's bot protection answered those CI machines with an empty `403`, or with a page that says "Please wait while your request is being verified..." and HTTP `200`. In 14 nights this happened on 6 of 56 machines. Such a run says nothing about the shop, but it looked like 15 to 30 broken tests.
+
+**Decision.**
+
+- `src/config/global-setup.ts` asks the API for the brand list once, before the first test. If the answer is a refusal, it asks twice more, a few seconds apart.
+- If the machine is still refused, an automatic fixture (`src/fixtures/access.fixture.ts`) skips every test with the reason, before any account is created or page opened. In GitHub Actions the run also shows a warning.
+- The suite does not try to get past the protection: no disguised browser, no change of address, no repeated attempts. The site decides who may visit it.
+- An outage (5xx or no answer) is not a refusal. It is a fact about the site, so the tests run and report it (ADR-010).
+- The CI job that merges the reports fails if no shard could test anything, so a green run always means that something was tested.
+
+**Consequences.** A red run means that a test found something. A refused machine costs the site three requests instead of a whole failing shard. Trade-off: a green run may have tested only three quarters of the suite; the skipped tests, their reason and the warning on the run say so.
+
+---
+
+## ADR-015: Answer product pictures locally
+
+**Context.** Most flaky tests in the nightly runs had met the site's `503` "queue full" page. The traces showed where the load came from: in LOGIN-12, 68 of the 77 requests that reached the shop's application were `/get_product_picture/{id}`. The pictures are not static files; the application produces each one, and a product list asks for 34 of them at once. They failed with the same `503` as the pages, so they wait in the same queue. No test looks at a picture.
+
+**Decision.** The network fixture answers `/get_product_picture/{id}` with a small local placeholder. A placeholder is used instead of aborting the request, so the page keeps its layout and the browser reports no errors. `PRODUCT_IMAGES=true` loads the real pictures, for watching a run or taking screenshots.
+
+**Consequences.** The suite puts far less load on a free public site, pages reach their `load` event sooner, and a visit to the shop no longer competes with its own pictures. Trade-off: a missing or wrong product picture would not be noticed. Checking pictures is a job for visual tests (see the roadmap in the README).

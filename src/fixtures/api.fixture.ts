@@ -8,11 +8,11 @@
  * - `cleanupAccount`: registers an account created during the test so it is
  *   deleted afterwards, even if the test fails.
  */
-import { test as base } from '@playwright/test';
 import { ApiClient } from '../api/ApiClient';
 import { ResponseCode } from '../api/endpoints';
 import type { Credentials, UserAccount } from '../data/types';
 import { buildUser } from '../utils/userFactory';
+import { test as base } from './access.fixture';
 
 export interface ApiFixtures {
   /** Typed client for automationexercise.com/api, bound to this test's request context. */

@@ -64,4 +64,18 @@ export class ProductDetailPage extends BasePage {
     await this.quantity.fill(String(quantity));
     await this.addToCartWith(() => this.addToCartButton.click());
   }
+
+  /**
+   * Clicks "Add to cart" once with this exact text in the quantity box and
+   * returns the HTTP status of the answer. Unlike `addToCart` it does not retry
+   * and does not expect the pop-up: it is for quantities the shop should refuse.
+   */
+  async submitQuantity(text: string): Promise<number> {
+    await this.quantity.fill(text);
+    const [response] = await Promise.all([
+      this.page.waitForResponse((r) => r.url().includes('/add_to_cart/')),
+      this.addToCartButton.click(),
+    ]);
+    return response.status();
+  }
 }

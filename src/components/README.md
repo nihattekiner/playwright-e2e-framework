@@ -10,22 +10,23 @@ For example, every page object has `header`, so any test can write `cartPage.hea
 
 ### Header.ts
 
-| Member                                                                     | What it does                                                |
-| -------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `homeLink`, `productsLink`, `cartLink`, `signupLoginLink`, `contactUsLink` | The menu links.                                             |
-| `logoutLink`, `deleteAccountLink`                                          | Only visible after login.                                   |
-| `loggedInAs`                                                               | The text "Logged in as {name}"; proves a user is logged in. |
-| `openCart()`                                                               | Clicks **Cart**.                                            |
-| `logout()`                                                                 | Clicks **Logout**.                                          |
+| Member                                                                                      | What it does                                                |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `homeLink`, `productsLink`, `cartLink`, `signupLoginLink`, `testCasesLink`, `contactUsLink` | The menu links.                                             |
+| `logoutLink`, `deleteAccountLink`                                                           | Only visible after login.                                   |
+| `loggedInAs`                                                                                | The text "Logged in as {name}"; proves a user is logged in. |
+| `openCart()`                                                                                | Clicks **Cart**.                                            |
+| `logout()`                                                                                  | Clicks **Logout**.                                          |
 
 ### Footer.ts
 
-| Member              | What it does                                              |
-| ------------------- | --------------------------------------------------------- |
-| `subscriptionEmail` | The email field of the "Subscription" box.                |
-| `subscribeButton`   | The arrow button next to it.                              |
-| `subscribeSuccess`  | The message "You have been successfully subscribed!".     |
-| `subscribe(email)`  | Scrolls to the box, types the email and clicks the arrow. |
+| Member                | What it does                                                        |
+| --------------------- | ------------------------------------------------------------------- |
+| `subscriptionHeading` | The heading "Subscription"; it is at the very bottom of every page. |
+| `subscriptionEmail`   | The email field of the "Subscription" box.                          |
+| `subscribeButton`     | The arrow button next to it.                                        |
+| `subscribeSuccess`    | The message "You have been successfully subscribed!".               |
+| `subscribe(email)`    | Scrolls to the box, types the email and clicks the arrow.           |
 
 ### CartModal.ts
 

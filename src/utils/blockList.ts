@@ -1,7 +1,7 @@
 /**
  * WHAT THIS FILE IS
- * The list of ad and tracking websites whose requests are blocked during UI
- * tests, and one regular expression that matches all of them.
+ * The requests that UI tests do not send: ad and tracking websites (blocked)
+ * and the shop's product pictures (answered with a local placeholder).
  */
 /**
  * Third-party hosts that serve ads, trackers and the ad-consent dialog.
@@ -28,3 +28,12 @@ export const BLOCKED_HOSTS = [
 export const BLOCKED_HOSTS_PATTERN = new RegExp(
   `^https?://([^/]+\\.)?(${BLOCKED_HOSTS.map((host) => host.replace(/\./g, '\\.')).join('|')})(/|$)`,
 );
+
+/** Address of a product picture. Every picture is produced by the shop's application server. */
+export const PRODUCT_PICTURE_PATTERN = /\/get_product_picture\/\d+/;
+
+/** Shown instead of a product picture. It has a size, so the page keeps its layout. */
+export const PICTURE_PLACEHOLDER = `<svg xmlns="http://www.w3.org/2000/svg" width="250" height="250">
+  <rect width="250" height="250" fill="#f0f0e9"/>
+  <text x="125" y="130" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#8a8a8a">picture not loaded in tests</text>
+</svg>`;

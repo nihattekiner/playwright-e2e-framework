@@ -14,6 +14,7 @@ import type { ApiClient } from '../../src/api/ApiClient';
 import { catalogFilters } from '../../src/data';
 import { expect, test } from '../../src/fixtures';
 import { validityFlag } from '../../src/utils/formValidation';
+import { recordSubmissions } from '../../src/utils/requestLog';
 
 async function allProducts(api: ApiClient): Promise<Product[]> {
   return expectSchema(ProductsResponseSchema, (await api.getProducts()).body).products;
@@ -216,6 +217,33 @@ test.describe('Product review', () => {
         .poll(() => validityFlag(productDetailPage.reviewEmail, 'typeMismatch'))
         .toBe(true);
       await expect(productDetailPage.reviewThanks).toBeHidden();
+    },
+  );
+
+  test(
+    '[REVIEW-04] the thank-you message appears although the review is never sent',
+    {
+      tag: ['@regression', '@edge'],
+      annotation: {
+        type: 'issue',
+        description: 'BUG-016: the form reports success but sends nothing to the shop.',
+      },
+    },
+    async ({ productDetailPage }) => {
+      await productDetailPage.gotoProduct(1);
+      const submissions = recordSubmissions(productDetailPage.page);
+
+      await productDetailPage.writeReview(
+        faker.person.fullName(),
+        faker.internet.email({ provider: 'example.com' }),
+        faker.lorem.sentence(),
+      );
+      await expect(productDetailPage.reviewThanks).toBeVisible();
+      // The message disappears after 2 seconds; by then a request would have started.
+      await expect(productDetailPage.reviewThanks).toBeHidden();
+
+      // Documents current behaviour; a working form would list one request here.
+      expect(submissions).toEqual([]);
     },
   );
 });

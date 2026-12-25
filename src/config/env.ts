@@ -8,6 +8,12 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+/** "true" or "1" switches a setting on; anything else, or nothing, leaves it off. */
+const flag = z
+  .string()
+  .optional()
+  .transform((value) => value === 'true' || value === '1');
+
 /**
  * Single source of truth for runtime configuration.
  * Values come from process.env (.env locally, workflow env in CI) and are
@@ -19,10 +25,9 @@ const EnvSchema = z.object({
   API_PATH: z.string().startsWith('/').default('/api'),
   /** Delay in ms between browser actions, for watching a headed run. 0 in normal runs. */
   SLOW_MO: z.coerce.number().int().min(0).default(0),
-  CI: z
-    .string()
-    .optional()
-    .transform((value) => value === 'true' || value === '1'),
+  /** Load the real product pictures in UI tests instead of a placeholder (see network.fixture.ts). */
+  PRODUCT_IMAGES: flag,
+  CI: flag,
 });
 
 const parsed = EnvSchema.safeParse(process.env);

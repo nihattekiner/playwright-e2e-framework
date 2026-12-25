@@ -4,11 +4,11 @@
 
 Every file here whose name ends in `.spec.ts` contains tests. Playwright finds and runs them automatically.
 
-| Folder        | What it tests                                                                                                         | Browser? |
-| ------------- | --------------------------------------------------------------------------------------------------------------------- | -------- |
-| [`ui/`](ui)   | One feature of the website at a time: login, signup, products, cart, checkout, payment, contact, newsletter, account. | Yes      |
-| [`e2e/`](e2e) | Complete customer journeys across many pages.                                                                         | Yes      |
-| [`api/`](api) | The REST API directly.                                                                                                | No       |
+| Folder        | What it tests                                                                                                                    | Browser? |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| [`ui/`](ui)   | One feature of the website at a time: login, signup, home page, products, cart, checkout, payment, contact, newsletter, account. | Yes      |
+| [`e2e/`](e2e) | Complete customer journeys across many pages.                                                                                    | Yes      |
+| [`api/`](api) | The REST API directly.                                                                                                           | No       |
 
 **[TEST_CATALOG.md](TEST_CATALOG.md)** lists every test, what it proves, and what each tag and annotation means. Start there.
 

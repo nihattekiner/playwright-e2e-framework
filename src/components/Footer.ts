@@ -7,11 +7,13 @@ import type { Locator, Page } from '@playwright/test';
 
 /** Page footer with the newsletter subscription form. */
 export class Footer {
+  readonly subscriptionHeading: Locator;
   readonly subscriptionEmail: Locator;
   readonly subscribeButton: Locator;
   readonly subscribeSuccess: Locator;
 
   constructor(page: Page) {
+    this.subscriptionHeading = page.getByRole('heading', { name: 'Subscription', exact: true });
     this.subscriptionEmail = page.getByPlaceholder('Your email address');
     // Icon-only button with no accessible name or test id: the element id is the only hook.
     this.subscribeButton = page.locator('#subscribe');

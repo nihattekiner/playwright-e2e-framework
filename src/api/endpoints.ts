@@ -51,5 +51,6 @@ export const ApiMessage = {
   emailParamMissingGet: 'Bad request, email parameter is missing in GET request.',
   emailParamMissingPost: 'Bad request, email parameter is missing in POST request.',
   nameParamMissingPost: 'Bad request, name parameter is missing in POST request.',
+  passwordParamMissingPost: 'Bad request, password parameter is missing in POST request.',
   emailParamMissingDelete: 'Bad request, email parameter is missing in DELETE request.',
 } as const;

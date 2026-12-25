@@ -1,7 +1,7 @@
 /**
  * WHAT THIS FILE TESTS
  * GET /api/productsList and GET /api/brandsList: the response shape (zod
- * schemas) and the consistency of the catalogue data.
+ * schemas), the consistency of the catalogue data and the content type.
  * Unsupported HTTP methods are covered in method-not-allowed.api.spec.ts.
  */
 import { expectResponseCode, expectSchema } from '../../src/api/assertions';
@@ -64,6 +64,21 @@ test.describe('Products API', { tag: '@api' }, () => {
       for (const { brand } of brands) {
         expect(productBrands, `brand "${brand}"`).toContain(brand);
       }
+    },
+  );
+
+  test(
+    '[API-PROD-05] JSON is served with an HTML content type',
+    {
+      tag: ['@regression', '@edge'],
+      annotation: { type: 'issue', description: 'BUG-002: the API labels its JSON as text/html.' },
+    },
+    async ({ api }) => {
+      const result = await api.getProducts();
+
+      // Documents current behaviour; "application/json" would be correct.
+      expectResponseCode(result, ResponseCode.OK);
+      expect(result.raw.headers()['content-type']).toContain('text/html');
     },
   );
 });

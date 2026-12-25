@@ -1,7 +1,7 @@
 /**
  * WHAT THIS FILE TESTS
  * The checkout page (/checkout): who may check out, which addresses are shown,
- * and whether the order total is calculated correctly.
+ * whether the order total is calculated correctly, and its missing stylesheet.
  * Paying for the order is covered in payment.spec.ts.
  */
 import { expectSchema } from '../../src/api/assertions';
@@ -97,6 +97,49 @@ test.describe('Checkout', () => {
       await expect(checkoutPage.header.loggedInAs).toContainText(loggedInUser.name);
       await expect(checkoutPage.orderRows).toHaveCount(2);
       await expect(checkoutPage.totalAmount).toHaveText(`Rs. ${expectedTotal}`);
+    },
+  );
+
+  test(
+    '[CHECKOUT-05] a guest can open checkout and payment by address, with an empty cart',
+    {
+      tag: ['@regression', '@edge', '@security'],
+      annotation: {
+        type: 'issue',
+        description: 'BUG-012: only the "Proceed To Checkout" button checks the login.',
+      },
+    },
+    async ({ checkoutPage, paymentPage }) => {
+      await checkoutPage.goto();
+
+      // Documents current behaviour; a real shop would send the visitor to login or to the cart.
+      await expect(checkoutPage.page).toHaveURL(/\/checkout$/);
+      await expect(checkoutPage.header.signupLoginLink).toBeVisible();
+      await expect(checkoutPage.orderRows).toHaveCount(0);
+      await expect(checkoutPage.totalAmount).toHaveText('Rs. 0');
+
+      await checkoutPage.placeOrderLink.click();
+
+      await expect(paymentPage.payButton).toBeVisible();
+    },
+  );
+
+  test(
+    '[CHECKOUT-06] the checkout page asks for a stylesheet that does not exist',
+    {
+      tag: ['@regression', '@edge'],
+      annotation: { type: 'issue', description: 'BUG-009: cart_checkout.css returns 404.' },
+    },
+    async ({ checkoutPage }) => {
+      // As long as goto() may need when the site is overloaded and it has to retry.
+      const stylesheet = checkoutPage.page.waitForResponse(/\/cart_checkout\.css/, {
+        timeout: 45_000,
+      });
+
+      await checkoutPage.goto();
+
+      // Documents current behaviour; the page is shown without its own styles.
+      expect((await stylesheet).status()).toBe(404);
     },
   );
 });

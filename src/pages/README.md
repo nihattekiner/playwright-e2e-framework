@@ -35,7 +35,20 @@ test('example', async ({ loginPage, cartPage }) => {
 
 ### HomePage.ts: `/`
 
-Only the shared members from BasePage. Example: `homePage.goto()` opens the home page.
+| Member                       | What it does                                                                                               |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `bannerText`                 | The text on the visible slide of the banner at the top.                                                    |
+| `scrollUpButton`             | The arrow at the bottom right that scrolls back to the top.                                                |
+| `recommendedCards`           | The product cards under "Recommended items".                                                               |
+| `recommendedProducts()`      | Returns the id, name and price that each of these cards shows.                                             |
+| `addRecommendedToCart(name)` | Waits until the card is on the visible slide, clicks **Add to cart** and waits until the site confirms it. |
+
+### TestCasesPage.ts: `/test_cases`
+
+| Member      | What it does                                           |
+| ----------- | ------------------------------------------------------ |
+| `heading`   | The heading "Test Cases".                              |
+| `scenarios` | The published scenarios, "Test Case 1: ..." and so on. |
 
 ### LoginPage.ts: `/login`
 
@@ -80,15 +93,16 @@ Only the shared members from BasePage. Example: `homePage.goto()` opens the home
 
 ### ProductDetailPage.ts: `/product_details/{id}`
 
-| Member                                                            | What it does                                                                    |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `name`, `category`, `price`, `availability`, `condition`, `brand` | The product information block.                                                  |
-| `quantity`, `addToCartButton`                                     | The quantity box and the **Add to cart** button.                                |
-| `reviewName`, `reviewEmail`, `reviewText`, `reviewSubmit`         | The "Write Your Review" form.                                                   |
-| `reviewThanks`                                                    | The message "Thank you for your review.".                                       |
-| `gotoProduct(id)`                                                 | Opens the page of the product with this id.                                     |
-| `addToCart(quantity)`                                             | Sets the quantity, clicks **Add to cart** and waits until the site confirms it. |
-| `writeReview(name, email, text)`                                  | Fills the review form and clicks **Submit**.                                    |
+| Member                                                            | What it does                                                                                                                         |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`, `category`, `price`, `availability`, `condition`, `brand` | The product information block.                                                                                                       |
+| `quantity`, `addToCartButton`                                     | The quantity box and the **Add to cart** button.                                                                                     |
+| `reviewName`, `reviewEmail`, `reviewText`, `reviewSubmit`         | The "Write Your Review" form.                                                                                                        |
+| `reviewThanks`                                                    | The message "Thank you for your review.".                                                                                            |
+| `gotoProduct(id)`                                                 | Opens the page of the product with this id.                                                                                          |
+| `addToCart(quantity)`                                             | Sets the quantity, clicks **Add to cart** and waits until the site confirms it.                                                      |
+| `submitQuantity(text)`                                            | Clicks **Add to cart** once with this exact text as the quantity and returns the HTTP status. For quantities the shop should refuse. |
+| `writeReview(name, email, text)`                                  | Fills the review form and clicks **Submit**.                                                                                         |
 
 ### CartPage.ts: `/view_cart`
 

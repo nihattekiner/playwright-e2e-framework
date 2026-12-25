@@ -1,7 +1,7 @@
 # playwright-e2e-framework
 
 **Hybrid UI + API end-to-end test framework for an e-commerce site, built with Playwright and TypeScript.
-107 test cases cover happy paths, negative input, edge cases and known defects. Tests set up their own data through the API, run in parallel across browsers, and leave nothing behind.**
+129 test cases cover happy paths, negative input, edge cases and known defects, including every scenario the site publishes for automation practice. Tests set up their own data through the API, run in parallel across browsers, and leave nothing behind.**
 
 [![CI](https://github.com/nihattekiner/playwright-e2e-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/nihattekiner/playwright-e2e-framework/actions/workflows/ci.yml)
 [![Playwright](https://img.shields.io/badge/Playwright-1.65-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev)
@@ -50,20 +50,21 @@ Every folder has its own README that explains its files and methods in plain wor
 
 ## 2. What is tested
 
-| Area                               | Test cases | What is covered                                                                                                                                                                           | Tags                                                          |
-| ---------------------------------- | :--------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Login and logout                   |     13     | Valid login, wrong/unknown credentials, empty fields, malformed email, one-character and case-changed passwords, spaces in email, SQL-injection-style input, session after reload, logout | `@smoke` `@regression` `@negative` `@edge` `@security`        |
-| Signup                             |     10     | Full registration, mandatory-only registration, duplicate email, empty and malformed fields, pre-filled step 2, required-field rules, missing password policy                             | `@smoke` `@regression` `@negative` `@edge` `@security`        |
-| Account                            |     1      | Delete an account from the UI, verified through the API                                                                                                                                   | `@regression`                                                 |
-| Products, search, filters, reviews |     16     | Product list and details vs API, search (match, no match, case, empty, script injection), 3 categories, 3 brands, product reviews                                                         | `@smoke` `@regression` `@negative` `@edge` `@security`        |
-| Cart                               |     9      | Add, quantity, totals, same product twice, large quantity, remove, empty cart, guest cart kept after login                                                                                | `@smoke` `@regression` `@edge`                                |
-| Checkout and payment               |     7      | Order placement, guest prompt, addresses, total amount, required card fields, cart emptied after order, invalid card data                                                                 | `@regression` `@negative` `@edge` `@security`                 |
-| Contact form and newsletter        |     6      | Successful submission with file upload, empty and invalid email                                                                                                                           | `@regression` `@negative`                                     |
-| End-to-end journeys                |     2      | Existing customer buys and downloads the invoice; guest registers during checkout and buys                                                                                                | `@e2e` `@smoke` `@regression`                                 |
-| REST API                           |     43     | All 8 endpoints: schemas, data consistency, every documented error, missing parameters, letter case, 11 unsupported methods, known API defects                                            | `@api` `@smoke` `@regression` `@negative` `@edge` `@security` |
-| **Total**                          |  **107**   | **170 executions per run**: Chromium, Firefox, WebKit, a Pixel 7 smoke run and the API project                                                                                            |                                                               |
+| Area                               | Test cases | What is covered                                                                                                                                                                                                | Tags                                                          |
+| ---------------------------------- | :--------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Login and logout                   |     14     | Valid login, wrong/unknown credentials, empty fields, malformed email, one-character and case-changed passwords, email in upper case, spaces in email, SQL-injection-style input, session after reload, logout | `@smoke` `@regression` `@negative` `@edge` `@security`        |
+| Signup                             |     10     | Full registration, mandatory-only registration, duplicate email, empty and malformed fields, pre-filled step 2, required-field rules, missing password policy                                                  | `@smoke` `@regression` `@negative` `@edge` `@security`        |
+| Account                            |     1      | Delete an account from the UI, verified through the API                                                                                                                                                        | `@regression`                                                 |
+| Home page                          |     5      | Test Cases page, scrolling back up with and without the arrow, recommended items vs the catalogue, web fonts                                                                                                   | `@regression` `@edge`                                         |
+| Products, search, filters, reviews |     17     | Product list and details vs API, search (match, no match, case, empty, script injection), 3 categories, 3 brands, product reviews and whether they are really sent                                             | `@smoke` `@regression` `@negative` `@edge` `@security`        |
+| Cart                               |     12     | Add (list, detail page, recommended items), quantity, totals, same product twice, large, negative and empty quantity, remove, empty cart, guest cart kept after login                                          | `@smoke` `@regression` `@edge`                                |
+| Checkout and payment               |     9      | Order placement, guest prompt, guest opening checkout by address, addresses, total amount, required card fields, cart emptied after order, invalid card data                                                   | `@regression` `@negative` `@edge` `@security`                 |
+| Contact form and newsletter        |     9      | Success message (with file upload; newsletter from the home and cart pages), empty and invalid email, whether the data is really sent                                                                          | `@regression` `@negative` `@edge`                             |
+| End-to-end journeys                |     2      | Existing customer buys and downloads the invoice; guest registers during checkout and buys                                                                                                                     | `@e2e` `@smoke` `@regression`                                 |
+| REST API                           |     50     | All 8 endpoints: schemas, data consistency, stored data returned unchanged, every documented error, missing parameters, letter case, 11 unsupported methods, privacy, known API defects                        | `@api` `@smoke` `@regression` `@negative` `@edge` `@security` |
+| **Total**                          |  **129**   | **202 executions per run**: Chromium, Firefox, WebKit, a Pixel 7 smoke run and the API project                                                                                                                 |                                                               |
 
-Every test, with its ID and what it proves: **[tests/TEST_CATALOG.md](tests/TEST_CATALOG.md)**.
+Every test, with its ID and what it proves: **[tests/TEST_CATALOG.md](tests/TEST_CATALOG.md)**. The site publishes 26 UI scenarios and 14 API scenarios for automation practice; the [coverage map](tests/TEST_CATALOG.md#coverage-of-the-published-scenarios) shows which test covers each of them.
 
 ## 3. Architecture
 
@@ -75,7 +76,8 @@ flowchart LR
     end
 
     subgraph Fixtures["src/fixtures (test.extend)"]
-        NET[network<br/>ad blocking · consent · outage notes]
+        ACC[access<br/>skips if the site refuses this machine]
+        NET[network<br/>ad blocking · placeholders · outage notes]
         APIF[api<br/>ApiClient · apiUser · cleanup]
         PAGES[pages<br/>page objects]
         USER[loggedInUser]
@@ -88,13 +90,14 @@ flowchart LR
     end
 
     subgraph Tests
-        UI[tests/ui<br/>62 tests]
-        API[tests/api<br/>43 tests]
+        UI[tests/ui<br/>77 tests]
+        API[tests/api<br/>50 tests]
         E2E[tests/e2e<br/>2 journeys]
     end
 
     JSON --> Tests
     FACTORY --> APIF
+    ACC --> APIF
     NET --> PAGES
     PAGES --> PO
     APIF --> CLIENT
@@ -118,14 +121,17 @@ How to read it: a test asks for fixtures; fixtures give it page objects, an API 
 
 ## 4. Key design decisions
 
-Full reasoning, alternatives and trade-offs: [docs/DECISIONS.md](docs/DECISIONS.md) (13 decision records).
+Full reasoning, alternatives and trade-offs: [docs/DECISIONS.md](docs/DECISIONS.md) (15 decision records).
 
 - **Hybrid setup.** Test users are created with `createAccount` and deleted with `deleteAccount` inside a fixture. Only the behaviour under test goes through the UI. Tests are independent, parallel-safe and clean up after themselves, even on failure.
 - **Ads blocked at the network layer.** The site's ads and consent dialog were the main source of flakiness. Ad and tracker hosts are aborted with `context.route` before a page exists, and `page.addLocatorHandler` dismisses the consent dialog if it appears.
 - **`responseCode` is the real status.** The API returns HTTP 200 for almost every response, errors included, and puts the real status in the JSON body. `expectResponseCode()` asserts both, so a negative test cannot pass by accident.
 - **Overload-aware, not retry-happy.** The public site answers `503 queue full` or Cloudflare `520` under load. Navigation and API calls retry only 5xx responses with back-off (`expect.toPass`), workers are capped, and a failure after an outage gets an `infrastructure` note in the report. Business errors are never retried.
+- **Light on the site.** Traces showed that about 9 in 10 requests that a login test sent to the shop's application were product pictures, which no test looks at. The network fixture answers them locally with a placeholder.
+- **A refused machine is skipped, not failed.** The site's bot protection does not let every CI machine in. The run checks this once before the first test; on a refused machine all tests are reported as skipped, with the reason, instead of failing one by one.
 - **Cross-layer assertions.** UI tests compare the page with the API: product details, search counts, brand counts, deleted accounts.
-- **Characterization tests for known defects.** Seven real defects found on the site are pinned by tests with an `issue` annotation. The suite stays green, and a fix on the site makes the matching test fail, signalling that the bug report can be closed.
+- **Characterization tests for known defects.** Each of the 16 defects found on the site is pinned by a test with an `issue` annotation. The suite stays green, and a fix on the site makes the matching test fail, signalling that the bug report can be closed.
+- **Success messages are checked, not trusted.** Three forms say "success" without sending anything. The tests record what leaves the browser and compare it with the message.
 - **Browser-native validation tested through `ValidityState`.** Empty or malformed fields are blocked by the browser before any request; the tests read the field's validity instead of browser-specific tooltip text.
 - **Full suite in Chromium, happy paths in every engine.** Negative and edge cases do not depend on the browser engine, so they run once; happy paths run in Chromium, Firefox and WebKit; smoke tests also run on a Pixel 7 viewport.
 - **Locators.** `getByRole`, `getByLabel`, `getByPlaceholder` and `getByTestId` (mapped to the site's `data-qa`) come first; a CSS id only where the site offers nothing better, always with a comment. No XPath.
@@ -194,7 +200,7 @@ npm -v     # prints 10.x or newer
 Pick one:
 
 ```bash
-# With git (replace nihattekiner)
+# With git
 git clone https://github.com/nihattekiner/playwright-e2e-framework.git
 cd playwright-e2e-framework
 ```
@@ -238,11 +244,12 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-| Variable   | Default                          | Purpose                                                                          |
-| ---------- | -------------------------------- | -------------------------------------------------------------------------------- |
-| `BASE_URL` | `https://automationexercise.com` | The website under test.                                                          |
-| `API_PATH` | `/api`                           | API path, added to `BASE_URL`.                                                   |
-| `SLOW_MO`  | `0`                              | Milliseconds between browser actions, to watch a run slowly (for example `800`). |
+| Variable         | Default                          | Purpose                                                                          |
+| ---------------- | -------------------------------- | -------------------------------------------------------------------------------- |
+| `BASE_URL`       | `https://automationexercise.com` | The website under test.                                                          |
+| `API_PATH`       | `/api`                           | API path, added to `BASE_URL`.                                                   |
+| `SLOW_MO`        | `0`                              | Milliseconds between browser actions, to watch a run slowly (for example `800`). |
+| `PRODUCT_IMAGES` | `false`                          | `true` loads the real product pictures in UI tests instead of a placeholder.     |
 
 `.env` is listed in `.gitignore` and never committed. The project needs **no secrets**: every test user is generated at runtime and deleted afterwards.
 
@@ -252,14 +259,14 @@ cp .env.example .env
 npm run test:api
 ```
 
-After a few seconds you should see `43 passed`. If you do, the setup is complete.
+After a few seconds you should see `50 passed`. If you do, the setup is complete.
 
 ## 6. Running the tests
 
 | Goal                                                  | Command                                                                       |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Everything (all projects, 170 executions)             | `npm test`                                                                    |
-| Only Chromium (64 UI + E2E tests)                     | `npx playwright test --project=chromium`                                      |
+| Everything (all projects, 202 executions)             | `npm test`                                                                    |
+| Only Chromium (79 UI + E2E tests)                     | `npx playwright test --project=chromium`                                      |
 | Only the API tests                                    | `npm run test:api`                                                            |
 | Smoke tests only                                      | `npm run test:smoke`                                                          |
 | Full regression                                       | `npm run test:regression`                                                     |
@@ -272,6 +279,7 @@ After a few seconds you should see `43 passed`. If you do, the setup is complete
 | With a visible browser                                | `npm run test:headed`                                                         |
 | Visible and slowed down (Windows)                     | `$env:SLOW_MO=800; npm run test:headed -- tests/e2e`                          |
 | Visible and slowed down (macOS/Linux)                 | `SLOW_MO=800 npm run test:headed -- tests/e2e`                                |
+| Visible, with the real product pictures (Windows)     | `$env:PRODUCT_IMAGES="true"; npm run test:headed -- tests/e2e`                |
 | Interactive UI mode                                   | `npx playwright test --ui --project=chromium`                                 |
 | Step-by-step debugger                                 | `npx playwright test --grep "LOGIN-01" --project=chromium --debug`            |
 | Retry failed tests (useful when the site is unstable) | `npx playwright test --retries=2`                                             |
@@ -283,7 +291,7 @@ Notes:
 
 - `npm test` and `npx playwright test` are the same; the `npm run ...` shortcuts are defined in `package.json`.
 - Locally, 2 tests run at the same time (`workers: 2`), because the public site rejects too many parallel visitors.
-- In Firefox and WebKit, `@negative` and `@edge` tests are skipped on purpose (see [TEST_CATALOG.md](tests/TEST_CATALOG.md#where-each-test-runs)).
+- In Firefox and WebKit, `@negative` and `@edge` tests are left out on purpose (see [TEST_CATALOG.md](tests/TEST_CATALOG.md#where-each-test-runs)).
 
 ## 7. Watching tests and reading results
 
@@ -316,12 +324,12 @@ npx playwright show-trace test-results/<test-folder>/trace.zip
 
 ### 7.4 Result states
 
-| State   | Meaning                                                                                                                 |
-| ------- | ----------------------------------------------------------------------------------------------------------------------- |
-| passed  | The test did what it should.                                                                                            |
-| failed  | An assertion failed or an error occurred. Open it in the report.                                                        |
-| flaky   | Failed first, passed on a retry. On this site that is almost always a short outage; look for the `infrastructure` note. |
-| skipped | Not run in this project (for example a `@negative` test in Firefox).                                                    |
+| State   | Meaning                                                                                                                                                                                   |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| passed  | The test did what it should.                                                                                                                                                              |
+| failed  | An assertion failed or an error occurred. Open it in the report.                                                                                                                          |
+| flaky   | Failed first, passed on a retry. On this site that is almost always a short outage; look for the `infrastructure` note.                                                                   |
+| skipped | The site did not let this machine in, so nothing was tested. The reason is shown on the test (see [ADR-014](docs/DECISIONS.md#adr-014-skip-the-tests-when-the-site-refuses-the-machine)). |
 
 ## 8. Code quality checks
 
@@ -342,22 +350,22 @@ playwright-e2e-framework/
 ├── .github/workflows/ci.yml   # CI: lint → 4 test shards → merged report → GitHub Pages
 ├── docs/
 │   ├── PLAYWRIGHT_GLOSSARY.md # every Playwright term used, in plain words
-│   ├── DECISIONS.md           # 13 architecture decision records
-│   ├── BUG_REPORTS.md         # 9 defects found on the site
+│   ├── DECISIONS.md           # 15 architecture decision records
+│   ├── BUG_REPORTS.md         # 16 defects found on the site
 │   └── images/                # screenshots for this README
 ├── src/                       # framework code (README in every folder)
 │   ├── api/                   # ApiClient, endpoints, zod schemas, API assertions
 │   ├── components/            # Header, Footer, CartModal, CategorySidebar
-│   ├── config/                # env.ts: validated settings
+│   ├── config/                # env.ts: validated settings; global-setup.ts: access check
 │   ├── data/                  # JSON test data (validated), test card, upload file
-│   ├── fixtures/              # api, network, pages, loggedInUser
+│   ├── fixtures/              # access, api, network, pages, loggedInUser
 │   ├── pages/                 # one page object per page
-│   └── utils/                 # user factory, price parsing, form validation, block list
+│   └── utils/                 # user factory, price parsing, form validation, block list, request log
 ├── tests/
 │   ├── TEST_CATALOG.md        # every test, its ID, tags and purpose
-│   ├── api/                   # 43 API tests
+│   ├── api/                   # 50 API tests
 │   ├── e2e/                   # 2 customer journeys
-│   └── ui/                    # 62 UI tests
+│   └── ui/                    # 77 UI tests
 ├── playwright.config.ts       # projects, timeouts, retries, reporters
 ├── eslint.config.mjs          # lint rules
 ├── tsconfig.json              # TypeScript settings (strict)
@@ -375,7 +383,7 @@ playwright-e2e-framework/
 | [src/fixtures/README.md](src/fixtures/README.md)     | Every fixture and what it cleans up             |
 | [src/data/README.md](src/data/README.md)             | Data files and how to add test data             |
 | [src/utils/README.md](src/utils/README.md)           | Helper functions                                |
-| [src/config/README.md](src/config/README.md)         | Settings                                        |
+| [src/config/README.md](src/config/README.md)         | Settings and the access check                   |
 | [tests/README.md](tests/README.md)                   | How specs are written; rules every test follows |
 | [tests/TEST_CATALOG.md](tests/TEST_CATALOG.md)       | Every test, tags and annotations                |
 
@@ -387,7 +395,7 @@ playwright-e2e-framework/
 
    ```ts
    test(
-     '[CART-10] removing all products shows the empty-cart message',
+     '[CART-13] removing all products shows the empty-cart message',
      { tag: ['@regression', '@edge'] },
      async ({ productsPage, cartPage }) => {
        // arrange, act, assert
@@ -398,7 +406,7 @@ playwright-e2e-framework/
 4. **Use page objects, not selectors.** If an element is missing, add it to the page object in `src/pages` (with `getByRole` / `getByTestId` first).
 5. **Create data through fixtures:** `apiUser`, `loggedInUser`, or `buildUser()` + `cleanupAccount()`.
 6. **Assert with web-first assertions** (`await expect(locator).toBeVisible()`); never `waitForTimeout`.
-7. **Run it a few times:** `npx playwright test --grep "CART-10" --repeat-each=5`.
+7. **Run it a few times:** `npx playwright test --grep "CART-13" --repeat-each=5`.
 8. **Run the quality checks:** `npm run lint && npm run typecheck && npm run format:check`.
 9. **Add a row to [tests/TEST_CATALOG.md](tests/TEST_CATALOG.md).**
 
@@ -414,57 +422,65 @@ static-checks ──► test (shard 1/4) ─┐
 ```
 
 1. **static-checks:** `npm ci`, Prettier, ESLint, TypeScript. Tests only start if this passes.
-2. **test:** the suite is split into 4 shards that run on 4 machines at once. npm packages and browsers are cached. In CI, failed tests are retried up to 2 times and a trace is recorded on the first retry. Each shard uploads a "blob" report.
-3. **report:** merges the 4 blob reports into one HTML report and uploads it as an artifact (Actions → run → Artifacts → `playwright-report`).
+2. **test:** the suite is split into 4 shards that run on 4 machines at once. npm packages and browsers are cached. In CI, failed tests are retried up to 2 times and a trace is recorded on the first retry. Each shard uploads a "blob" report. If the site refuses one of the machines, that shard's tests are skipped and the run shows a warning.
+3. **report:** merges the 4 blob reports into one HTML report and uploads it as an artifact (Actions → run → Artifacts → `playwright-report`). The job fails if no shard could test anything.
 4. **deploy-report:** on `main`, publishes the report to GitHub Pages, linked by the "latest report" badge.
 
-**One-time setup after publishing the repository:**
+**Running it in your own fork:**
 
-1. Replace every `nihattekiner` in this README with your GitHub user name.
-2. GitHub → repository → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Push to `main` and open the **Actions** tab to watch the first run.
+1. In the fork, open the **Actions** tab and enable workflows.
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Replace `nihattekiner` in the badge links at the top of this README with your GitHub user name.
+4. Push to `main` and watch the run in the **Actions** tab.
 
 No secrets are required.
 
 ## 12. Defects found
 
-Exploring the site while writing the tests, and reading the Playwright traces, revealed 9 real defects. Each one is reproducible and documented in [docs/BUG_REPORTS.md](docs/BUG_REPORTS.md); seven are pinned by a test with an `issue` annotation.
+Exploring the site while writing the tests, and reading the Playwright traces, revealed 16 real defects. Each one is reproducible, documented in [docs/BUG_REPORTS.md](docs/BUG_REPORTS.md) and pinned by a test with an `issue` annotation. Severity reflects a real shop; this is a practice site.
 
-| ID      | Defect                                                 | Severity |
-| ------- | ------------------------------------------------------ | -------- |
-| BUG-001 | API returns HTTP 200 for error responses               | Medium   |
-| BUG-002 | API serves JSON as `text/html`                         | Low      |
-| BUG-003 | No password policy; non-numeric phone numbers accepted | High     |
-| BUG-004 | Unsupported methods rejected in two different formats  | Low      |
-| BUG-005 | Email lookup is case-sensitive                         | Low      |
-| BUG-006 | Payment accepts invalid card data                      | High     |
-| BUG-007 | Request and response use different field names         | Low      |
-| BUG-008 | Web fonts loaded over HTTP, blocked as mixed content   | Low      |
-| BUG-009 | Cart/checkout stylesheet returns 404                   | Low      |
+| ID      | Defect                                                               | Severity |
+| ------- | -------------------------------------------------------------------- | -------- |
+| BUG-001 | API returns HTTP 200 for error responses                             | Medium   |
+| BUG-002 | API serves JSON as `text/html`                                       | Low      |
+| BUG-003 | No password policy; non-numeric phone numbers accepted               | High     |
+| BUG-004 | Unsupported methods rejected in two different formats                | Low      |
+| BUG-005 | Email lookup is case-sensitive; the same address can register twice  | Medium   |
+| BUG-006 | Payment accepts invalid card data                                    | High     |
+| BUG-007 | Request and response use different field names                       | Low      |
+| BUG-008 | Web fonts loaded over HTTP, blocked as mixed content                 | Low      |
+| BUG-009 | Checkout stylesheet returns 404                                      | Low      |
+| BUG-010 | Cart accepts a negative quantity; the total becomes negative         | High     |
+| BUG-011 | Empty or decimal quantity causes HTTP 500 without a message          | Medium   |
+| BUG-012 | Checkout and payment open without login and with an empty cart       | Medium   |
+| BUG-013 | Personal data can be read with only an email address                 | High     |
+| BUG-014 | A recommended product shows its price instead of its name            | Low      |
+| BUG-015 | Account API accepts an invalid email and an impossible birth date    | Medium   |
+| BUG-016 | Contact, review and newsletter forms report success but send nothing | High     |
 
 ## 13. Troubleshooting
 
-| Problem                                                                          | Cause and fix                                                                                                                                                            |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `node` / `npx` is not recognized                                                 | Node.js is not installed or the terminal was opened before installing. Install Node 24 and reopen the terminal.                                                          |
-| `node -v` shows an older version                                                 | Install 24 LTS, or run `nvm use 24`.                                                                                                                                     |
-| Error "Executable doesn't exist" / browser not found                             | Browsers are not installed for this Playwright version: run `npx playwright install`.                                                                                    |
-| PowerShell: "running scripts is disabled on this system"                         | Run once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.                                                                                                         |
-| A page shows "This website is under heavy load (queue full)" or "Error code 520" | The public site is overloaded or down. This is not a test bug. Wait a few minutes, or run with `--retries=2`. The report adds an `infrastructure` note to such failures. |
-| Many tests are "flaky"                                                           | Usually the same site outage. Check the `infrastructure` notes; run again later.                                                                                         |
-| UI mode opens but the screen stays blank                                         | You are looking at API tests (no browser). Select the `chromium` project in the filter.                                                                                  |
-| `npm ci` fails with a lock-file error                                            | Your `package.json` and `package-lock.json` differ. Discard local changes to them, or run `npm install` once.                                                            |
-| Tests time out on a slow connection                                              | Run fewer tests at once: `--workers=1`.                                                                                                                                  |
-| ESLint reports "Promises must be awaited"                                        | An `await` is missing before a Playwright call. Add it.                                                                                                                  |
-| `git` is not recognized but GitHub Desktop works                                 | GitHub Desktop does not add git to the terminal. Install Git for Windows.                                                                                                |
+| Problem                                                                            | Cause and fix                                                                                                                                                            |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `node` / `npx` is not recognized                                                   | Node.js is not installed or the terminal was opened before installing. Install Node 24 and reopen the terminal.                                                          |
+| `node -v` shows an older version                                                   | Install 24 LTS, or run `nvm use 24`.                                                                                                                                     |
+| Error "Executable doesn't exist" / browser not found                               | Browsers are not installed for this Playwright version: run `npx playwright install`.                                                                                    |
+| PowerShell: "running scripts is disabled on this system"                           | Run once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.                                                                                                         |
+| A page shows "This website is under heavy load (queue full)" or "Error code 520"   | The public site is overloaded or down. This is not a test bug. Wait a few minutes, or run with `--retries=2`. The report adds an `infrastructure` note to such failures. |
+| Many tests are "flaky"                                                             | Usually the same site outage. Check the `infrastructure` notes; run again later.                                                                                         |
+| Every test is "skipped" and a warning says the site "does not let this machine in" | The site's bot protection refused your network. Nothing is wrong with the tests. Try again later.                                                                        |
+| Product pictures show "picture not loaded in tests"                                | On purpose, to keep the load on the site low. Set `PRODUCT_IMAGES=true` to see the real ones.                                                                            |
+| UI mode opens but the screen stays blank                                           | You are looking at API tests (no browser). Select the `chromium` project in the filter.                                                                                  |
+| `npm ci` fails with a lock-file error                                              | Your `package.json` and `package-lock.json` differ. Discard local changes to them, or run `npm install` once.                                                            |
+| Tests time out on a slow connection                                                | Run fewer tests at once: `--workers=1`.                                                                                                                                  |
+| ESLint reports "Promises must be awaited"                                          | An `await` is missing before a Playwright call. Add it.                                                                                                                  |
+| `git` is not recognized but GitHub Desktop works                                   | GitHub Desktop does not add git to the terminal. Install Git for Windows.                                                                                                |
 
 ## 14. Screenshots
 
 | HTML report                                              | Trace viewer                                  |
 | -------------------------------------------------------- | --------------------------------------------- |
 | ![HTML report overview](docs/images/report-overview.png) | ![Trace viewer](docs/images/trace-viewer.png) |
-
-What to capture: see [docs/images/README.md](docs/images/README.md).
 
 ## 15. Roadmap
 

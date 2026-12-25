@@ -19,6 +19,8 @@ const CROSS_BROWSER_EXCLUDE = /@negative|@edge/;
 
 export default defineConfig({
   testDir: './tests',
+  // Checks once that the site lets this machine in; if not, every test is skipped.
+  globalSetup: './src/config/global-setup.ts',
   fullyParallel: true,
   forbidOnly: env.CI,
   // Retries only in CI: locally a failure should be loud, not silently retried.

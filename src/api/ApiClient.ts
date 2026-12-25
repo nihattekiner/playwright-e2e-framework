@@ -10,6 +10,7 @@
 import { expect, type APIRequestContext, type APIResponse } from '@playwright/test';
 import { env } from '../config/env';
 import type { Credentials, UserAccount } from '../data/types';
+import { blockReason } from '../utils/siteAccess';
 import { Endpoint, type EndpointName, type HttpMethod } from './endpoints';
 import { EnvelopeSchema } from './schemas';
 
@@ -118,8 +119,11 @@ export class ApiClient {
     try {
       body = JSON.parse(text);
     } catch {
+      const refused = blockReason(response.status(), text);
       throw new Error(
-        `${method} ${url} did not return JSON (HTTP ${response.status()}): ${text.slice(0, 200)}`,
+        refused
+          ? `${method} ${url}: the site's bot protection refused this machine (${refused})`
+          : `${method} ${url} did not return JSON (HTTP ${response.status()}): ${text.slice(0, 200)}`,
       );
     }
 

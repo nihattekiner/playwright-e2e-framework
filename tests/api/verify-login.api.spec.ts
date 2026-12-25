@@ -30,8 +30,14 @@ test.describe('Verify Login API', { tag: '@api' }, () => {
   );
 
   test(
-    '[API-LOGIN-03] unregistered email returns 404',
-    { tag: ['@regression', '@negative'] },
+    '[API-LOGIN-03] unregistered email returns 404 in the body, with HTTP status 200',
+    {
+      tag: ['@regression', '@negative'],
+      annotation: {
+        type: 'issue',
+        description: 'BUG-001: errors arrive with HTTP 200; the real status is only in the body.',
+      },
+    },
     async ({ api }) => {
       const result = await api.verifyLogin({
         email: `nobody.${Date.now()}@example.com`,

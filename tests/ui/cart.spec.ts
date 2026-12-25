@@ -1,8 +1,8 @@
 /**
  * WHAT THIS FILE TESTS
- * The shopping cart (/view_cart): adding products from the list and from the
- * detail page, quantities, totals, removing products, and keeping the cart
- * when a guest logs in.
+ * The shopping cart (/view_cart): adding products from the list, the detail
+ * page and "Recommended items", quantities, totals, removing products, keeping
+ * the cart when a guest logs in, and what happens with an invalid quantity.
  *
  * Product names and prices come from the API, so a price change on the site
  * does not break the tests; only a mismatch between the API and the UI does.
@@ -13,9 +13,15 @@ import type { ApiClient } from '../../src/api/ApiClient';
 import { expect, test } from '../../src/fixtures';
 import { parsePrice } from '../../src/utils/price';
 
+/** A product that the home page shows under "Recommended items". */
+const RECOMMENDED_PRODUCT = 'Winter Top';
+
+async function allProducts(api: ApiClient): Promise<Product[]> {
+  return expectSchema(ProductsResponseSchema, (await api.getProducts()).body).products;
+}
+
 async function firstProducts(api: ApiClient, count: number): Promise<Product[]> {
-  const { products } = expectSchema(ProductsResponseSchema, (await api.getProducts()).body);
-  return products.slice(0, count);
+  return (await allProducts(api)).slice(0, count);
 }
 
 const rupees = (amount: number) => `Rs. ${amount}`;
@@ -178,6 +184,68 @@ test.describe('Cart', () => {
 
       await expect(productsPage.cartModal.root).toBeHidden();
       await expect(productsPage.page).toHaveURL(/\/products$/);
+    },
+  );
+
+  test(
+    '[CART-10] a product from "Recommended items" can be added to the cart',
+    { tag: '@regression' },
+    async ({ api, homePage, cartPage }) => {
+      const product = (await allProducts(api)).find(({ name }) => name === RECOMMENDED_PRODUCT);
+
+      await homePage.goto();
+      await homePage.addRecommendedToCart(RECOMMENDED_PRODUCT);
+      await homePage.cartModal.viewCart();
+
+      await expect(cartPage.rows).toHaveCount(1);
+      const row = cartPage.row(RECOMMENDED_PRODUCT);
+      await expect(row.price).toHaveText(product!.price);
+      await expect(row.quantity).toHaveText('1');
+    },
+  );
+
+  test(
+    '[CART-11] a negative quantity is accepted and makes the total negative',
+    {
+      tag: ['@regression', '@edge'],
+      annotation: {
+        type: 'issue',
+        description: 'BUG-010: a quantity below 1 is added to the cart.',
+      },
+    },
+    async ({ api, productDetailPage, cartPage }) => {
+      const [product] = await firstProducts(api, 1);
+
+      await productDetailPage.gotoProduct(product!.id);
+      // The box has min="1", but the button does not submit a form, so nothing checks the limit.
+      await productDetailPage.addToCart(-1);
+      await productDetailPage.cartModal.viewCart();
+
+      // Documents current behaviour; a real shop would refuse the quantity.
+      const row = cartPage.row(product!.name);
+      await expect(row.quantity).toHaveText('-1');
+      await expect(row.total).toHaveText(rupees(-parsePrice(product!.price)));
+    },
+  );
+
+  test(
+    '[CART-12] an empty quantity causes a server error that the shopper does not see',
+    {
+      tag: ['@regression', '@edge'],
+      annotation: {
+        type: 'issue',
+        description: 'BUG-011: an empty or decimal quantity is answered with HTTP 500.',
+      },
+    },
+    async ({ productDetailPage, cartPage }) => {
+      await productDetailPage.gotoProduct(1);
+
+      expect(await productDetailPage.submitQuantity('')).toBe(500);
+
+      // No pop-up, no error text, and the product is not in the cart.
+      await expect(productDetailPage.cartModal.title).toBeHidden();
+      await cartPage.goto();
+      await expect(cartPage.emptyCartMessage).toBeVisible();
     },
   );
 });
